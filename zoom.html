@@ -44,7 +44,14 @@
     } catch (e) {}
   }
 
-  function go() { location.replace(ZOOM_URL); }
+  function go() {
+    if (window.liff && liff.isInClient && liff.isInClient()) {
+      liff.openWindow({ url: ZOOM_URL, external: true });
+      setTimeout(function () { try { liff.closeWindow(); } catch (e) {} }, 500);
+    } else {
+      location.replace(ZOOM_URL);
+    }
+  }
 
   var timer = setTimeout(function () { send("", ""); go(); }, 2000);
 
