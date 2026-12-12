@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoomを開いています</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 60px 20px; color: #333; }
+  a.btn { display: inline-block; margin-top: 24px; padding: 14px 32px; background: #2D8CFF; color: #fff; border-radius: 8px; text-decoration: none; font-weight: bold; }
+</style>
+</head>
+<body>
+<p>Zoomを開いています…</p>
+<a class="btn" id="zoomBtn" href="https://us05web.zoom.us/j/4159724111?pwd=9iG7b7ddaamn7za8sob0nY8YtNjJQP">開かない場合はこちらをタップ</a>
+<script>
+(function () {
+  var LIFF_ID = "2013142477-ePhlf5BS";
+  var LOG_ENDPOINT = "https://script.google.com/macros/s/AKfycbysIC8V_UFzGVtaz4TBjL4WweJdmcvhukB4VyGpehN3dYA6XrK3c1IYlxpEN4rRLMZ4VA/exec";
+  var LOG_TOKEN = "kumi-lp-8f3k2x9q";
+  var ZOOM_URL = "https://us05web.zoom.us/j/4159724111?pwd=9iG7b7ddaamn7za8sob0nY8YtNjJQP";
+  var sent = false;
+
+  function send(name, userId) {
+    if (sent) return;
+    sent = true;
+    try {
+      fetch(LOG_ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          token: LOG_TOKEN,
+          event: "zoom_tap",
+          displayName: name || "",
+          userId: userId || "",
+          detail: "個別相談Zoomリンク",
+          src: "",
+          page: location.href,
+          ua: navigator.userAgent
+        })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function go() { location.replace(ZOOM_URL); }
+
+  var timer = setTimeout(function () { send("", ""); go(); }, 2000);
+
+  if (window.liff) {
+    liff.init({ liffId: LIFF_ID }).then(function () {
+      if (liff.isLoggedIn()) {
+        return liff.getProfile().then(function (p) {
+          clearTimeout(timer);
+          send(p.displayName, p.userId);
+          setTimeout(go, 300);
+        });
+      } else {
+        clearTimeout(timer);
+        send("", "");
+        go();
+      }
+    }).catch(function () {
+      clearTimeout(timer);
+      send("", "");
+      go();
+    });
+  }
+})();
+</script>
+</body>
+</html>
